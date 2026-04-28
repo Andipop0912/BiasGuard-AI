@@ -13,15 +13,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # ==================== CONFIG ====================
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-if not GEMINI_API_KEY:
-    raise EnvironmentError("GEMINI_API_KEY environment variable is required in .env")
+API_KEY = os.getenv("OPENROUTER_API_KEY")
+if not API_KEY:
+    raise EnvironmentError("OPENROUTER_API_KEY environment variable is required in .env")
 
 client = AsyncOpenAI(
-    api_key=GEMINI_API_KEY,
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai"
+    api_key=API_KEY,
+    base_url="https://openrouter.ai/api/v1"
 )
-MODEL_NAME = "gemini-2.5-flash"  # using 2.5-flash: highest free-tier availability on this key
+MODEL_NAME = "qwen/qwen3-next-80b-a3b-instruct:free"  # Using Qwen via OpenRouter for high free rate limits
 router = APIRouter()
 # ==================== CONSTANTS ====================
 MAX_RESPONSE_TOKENS = 1024  # Main AI response
@@ -184,17 +184,17 @@ async def analyze_endpoint(req: AnalyzeRequest):
         if "429" in err_str or "quota" in err_str.lower():
             raise HTTPException(
                 status_code=429, 
-                detail="API quota exceeded. The Gemini API key has reached its rate limit. Please wait a minute and try again, or update the GEMINI_API_KEY in the .env file."
+                detail="API quota exceeded. The OpenRouter API key has reached its rate limit. Please wait a minute and try again, or update the OPENROUTER_API_KEY in the .env file."
             )
         elif "401" in err_str or "API key" in err_str.lower():
             raise HTTPException(
                 status_code=401,
-                detail="Invalid Gemini API key. Please update the GEMINI_API_KEY in the .env file with a valid key from https://aistudio.google.com/apikey"
+                detail="Invalid OpenRouter API key. Please update the OPENROUTER_API_KEY in the .env file."
             )
         elif "404" in err_str:
             raise HTTPException(
                 status_code=503,
-                detail="The AI model is unavailable. This is usually an API key region issue. Please get a new API key from https://aistudio.google.com/apikey"
+                detail="The AI model is unavailable on OpenRouter."
             )
         raise HTTPException(status_code=500, detail=f"Analysis failed: {err_str}")
 
